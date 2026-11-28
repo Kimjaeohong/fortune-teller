@@ -1,7 +1,7 @@
 {
 "https://fortune.hongspot.com/": {
-"hash": "e7dc3a42d0f9a7fe",
-"lastmod": "2026-11-28"
+"hash": "9e88acfae99f274d",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/2027/": {
 "hash": "2e5d2930d263771f",
@@ -60,12 +60,8 @@
 "lastmod": "2026-11-03"
 },
 "https://fortune.hongspot.com/daily/": {
-"hash": "f86e9c4fec075cb1",
-"lastmod": "2026-11-28"
-},
-"https://fortune.hongspot.com/daily/2026-11-15.html": {
-"hash": "c9b8d75ce024a399",
-"lastmod": "2026-11-14"
+"hash": "e21805282b8da2d1",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/daily/2026-11-16.html": {
 "hash": "f5c96e7a231ff6e7",
@@ -124,8 +120,12 @@
 "lastmod": "2026-11-28"
 },
 "https://fortune.hongspot.com/daily/2026-11-30.html": {
-"hash": "9de05afda682ada1",
-"lastmod": "2026-11-28"
+"hash": "98809dd593a6cfa4",
+"lastmod": "2026-11-29"
+},
+"https://fortune.hongspot.com/daily/2026-12-01.html": {
+"hash": "7a64d1f7fbbb99f3",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/dream/": {
 "hash": "4c8ef9c3288f41b2",
@@ -1184,56 +1184,56 @@
 "lastmod": "2026-10-05"
 },
 "https://fortune.hongspot.com/invest.html": {
-"hash": "3995127182af768f",
-"lastmod": "2026-11-28"
+"hash": "9da1166e65a1f83f",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/dog.html": {
-"hash": "f590ba34c3312838",
-"lastmod": "2026-11-28"
+"hash": "c8508168391e4234",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/dragon.html": {
-"hash": "6f44de7c7c8fdbc7",
-"lastmod": "2026-11-28"
+"hash": "aa96981801b3136c",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/horse.html": {
-"hash": "2262f34c23770c0b",
-"lastmod": "2026-11-28"
+"hash": "eaa853ae3afe1a98",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/monkey.html": {
-"hash": "5f39f197069b49cb",
-"lastmod": "2026-11-28"
+"hash": "3c69e7c136c42c8b",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/ox.html": {
-"hash": "37af030bb1aad72e",
-"lastmod": "2026-11-28"
+"hash": "5a9a1f04630c7dc1",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/pig.html": {
-"hash": "dc9aad2408390369",
-"lastmod": "2026-11-28"
+"hash": "0d874a7e2d8c6fd9",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/rabbit.html": {
-"hash": "8eba83d6d93d3c3d",
-"lastmod": "2026-11-28"
+"hash": "636d5748f93ff9a4",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/rat.html": {
-"hash": "1c9b4fdd154d3cad",
-"lastmod": "2026-11-28"
+"hash": "af4689d852fef653",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/rooster.html": {
-"hash": "ac0d352e14985088",
-"lastmod": "2026-11-28"
+"hash": "b657c4cf92971fa7",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/sheep.html": {
-"hash": "87845dc4e226c3e7",
-"lastmod": "2026-11-28"
+"hash": "608d193b5af8882d",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/snake.html": {
-"hash": "c93a4bd03cd66cc0",
-"lastmod": "2026-11-28"
+"hash": "7b3212f1a0014752",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/invest/tiger.html": {
-"hash": "3e5c3e90e370951c",
-"lastmod": "2026-11-28"
+"hash": "f343b643e1b94809",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/lotto.html": {
 "hash": "bc6ac32b7c5c2ca8",
@@ -1248,107 +1248,107 @@
 "lastmod": "2026-11-02"
 },
 "https://fortune.hongspot.com/star.html": {
-"hash": "754cdd5107d10eba",
-"lastmod": "2026-11-28"
+"hash": "53e0176b119535e7",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/aquarius.html": {
-"hash": "2fe2da04b951d234",
-"lastmod": "2026-11-28"
+"hash": "6c662bc69fcc7c01",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/aries.html": {
-"hash": "58ce0e10da6eb0e3",
-"lastmod": "2026-11-28"
+"hash": "4d0d9eafdbdbd313",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/cancer.html": {
-"hash": "0f42a34ae02eb453",
-"lastmod": "2026-11-28"
+"hash": "835d719609ff1ef7",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/capricorn.html": {
-"hash": "2ad1f5d6c14fa863",
-"lastmod": "2026-11-28"
+"hash": "b7d4f62c3f2a8565",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/gemini.html": {
-"hash": "42d270c71757c378",
-"lastmod": "2026-11-28"
+"hash": "4b0f6ef9c8159ff1",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/leo.html": {
-"hash": "7d079f867579da76",
-"lastmod": "2026-11-28"
+"hash": "0917553861551252",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/libra.html": {
-"hash": "69f65ed61dd9cc5d",
-"lastmod": "2026-11-28"
+"hash": "4eb8a2baf0f1fa97",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/pisces.html": {
-"hash": "45918013da887f9d",
-"lastmod": "2026-11-28"
+"hash": "b622e9ea394704c7",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/sagittarius.html": {
-"hash": "a0a9d44b1a37a2c0",
-"lastmod": "2026-11-28"
+"hash": "cd701a4b42aa36bc",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/scorpio.html": {
-"hash": "012e7a7e9dbd3795",
-"lastmod": "2026-11-28"
+"hash": "55b90a7d8bb66c84",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/taurus.html": {
-"hash": "c39b7cb4c5eb8358",
-"lastmod": "2026-11-28"
+"hash": "1725ac590eed249d",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/star/virgo.html": {
-"hash": "db2718249036a51f",
-"lastmod": "2026-11-28"
+"hash": "992736a080b03f30",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/tarot.html": {
 "hash": "077f95f408477eea",
 "lastmod": "2026-11-02"
 },
 "https://fortune.hongspot.com/zodiac/dog.html": {
-"hash": "36684129f05ff52e",
-"lastmod": "2026-11-28"
+"hash": "65989d40e177499d",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/dragon.html": {
-"hash": "5a7f749900764947",
-"lastmod": "2026-11-28"
+"hash": "040fe1361fd5b523",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/horse.html": {
-"hash": "cf8ed60624d3c0d9",
-"lastmod": "2026-11-28"
+"hash": "a49551c1ba4495f9",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/monkey.html": {
-"hash": "d2e5fe3b468101bc",
-"lastmod": "2026-11-28"
+"hash": "f67b7389114708d2",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/ox.html": {
-"hash": "3ca0d80eaa3d3841",
-"lastmod": "2026-11-28"
+"hash": "e106a6013bf4e27c",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/pig.html": {
-"hash": "45f39fa3d10f1a12",
-"lastmod": "2026-11-28"
+"hash": "9e84bf9b16054548",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/rabbit.html": {
-"hash": "f50f45b730bdf2cc",
-"lastmod": "2026-11-28"
+"hash": "6757f227e9d76f02",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/rat.html": {
-"hash": "f1dc9e0905c641e6",
-"lastmod": "2026-11-28"
+"hash": "bfaa8be9a1ab101d",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/rooster.html": {
-"hash": "171c5f8caf010ec7",
-"lastmod": "2026-11-28"
+"hash": "36a2ec7d1fc51b22",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/sheep.html": {
-"hash": "2dba4ba655dbcfc7",
-"lastmod": "2026-11-28"
+"hash": "09e0154087169168",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/snake.html": {
-"hash": "fb4ae967d7991552",
-"lastmod": "2026-11-28"
+"hash": "631f45bdbe94b32e",
+"lastmod": "2026-11-29"
 },
 "https://fortune.hongspot.com/zodiac/tiger.html": {
-"hash": "6cf14235b5b396b9",
-"lastmod": "2026-11-28"
+"hash": "d4a2a55eb41f3da3",
+"lastmod": "2026-11-29"
 }
 }
