@@ -1,8 +1,9 @@
 """
 바뀐 주소를 IndexNow 로 검색엔진에 알림 (네이버·빙 등)
 
-    python3 tools/indexnow.py            # tools/.changed_urls 에 적힌 주소만
-    python3 tools/indexnow.py --all      # 사이트맵의 모든 주소
+    python3 tools/indexnow.py            # tools/.changed_urls 에 적힌 주소만 (site_index.py 가 고른 것)
+    python3 tools/indexnow.py --all      # 사이트맵의 목록·고정 글 전부
+                                         # (날마다 바뀌는 띠별·별자리·투자운 상세와 날짜 페이지는 뺌)
 
 키는 tools/indexnow.key 에 있고, 같은 이름의 <키>.txt 파일이 사이트 맨 위에 있어야 합니다.
 결과는 tools/indexnow_last.json 에 남습니다. 실패해도 사이트 배포에는 영향이 없습니다.
@@ -14,6 +15,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from site_index import is_date_page, is_rotating
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = 'fortune.hongspot.com'
@@ -41,6 +44,7 @@ def main():
     key = (ROOT / 'tools' / 'indexnow.key').read_text().strip()
     if args.all:
         urls = re.findall(r'<loc>(.*?)</loc>', (ROOT / 'sitemap.xml').read_text(encoding='utf-8'))
+        urls = [u for u in urls if not is_rotating(u) and not is_date_page(u)]
     else:
         f = ROOT / 'tools' / '.changed_urls'
         urls = f.read_text(encoding='utf-8').split() if f.exists() else []

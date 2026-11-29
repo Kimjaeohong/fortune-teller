@@ -7,8 +7,16 @@
 하는 일
     1) sitemap.xml 의 주소마다 본문(<body>~<footer>)의 해시를 tools/site_state.json 과 비교
     2) 본문이 실제로 바뀐 페이지만 lastmod 를 오늘로 바꿈 (푸터·메타만 바뀐 건 수정으로 치지 않음)
-    3) feed.xml 을 최신 글 기준으로 새로 씀 (날마다 내용만 바뀌는 띠별·별자리·투자운 페이지는 제외)
-    4) 바뀐 주소를 tools/.changed_urls 에 적음 → tools/indexnow.py 가 읽어서 검색엔진에 알림
+    3) feed.xml 을 새로 씀 — 가까운 날짜 페이지 몇 개 + 꿈해몽·일주·2027 같은 고정 글
+    4) 알릴 주소를 tools/.changed_urls 에 적음 → tools/indexnow.py 가 읽어서 검색엔진에 알림
+
+검색엔진에 알리는 기준 (should_notify)
+    검색엔진이 이 사이트에서 하루에 가져가는 양은 몇 쪽뿐이라, 그 몫이 알찬 글로 가게 한다.
+    - 고정 글(꿈해몽·일주·일간·2027·도구): 새로 생기거나 본문이 바뀌면 알림
+    - 날짜 페이지(daily/<날짜>.html): 처음 생긴 날 한 번만
+    - 첫 화면: 매일
+    - 띠별·별자리·투자운 상세와 나머지 목록: 날마다 통째로 바뀌고 글이 짧아 알리지 않음
+      (사이트맵에는 그대로 있고 수정일도 매일 갱신되므로 수집은 계속 됨)
 """
 import argparse
 import hashlib
@@ -26,7 +34,33 @@ STATE = ROOT / 'tools' / 'site_state.json'
 CHANGED = ROOT / 'tools' / '.changed_urls'
 KST = timezone(timedelta(hours=9))
 FEED_LIMIT = 30
-FEED_SKIP = ('/zodiac/', '/star/', '/invest/')
+FEED_DATES = 5        # 피드에 싣는 날짜 페이지 수 (가장 뒤 날짜부터)
+# 날마다 본문이 통째로 바뀌는 상세 페이지 (띠별·별자리·투자운 12개씩)
+ROTATING = ('/zodiac/', '/star/', '/invest/')
+# 날마다 카드만 바뀌는 목록 페이지
+HUBS = (f'{SITE}/', f'{SITE}/star.html', f'{SITE}/invest.html', f'{SITE}/daily/')
+# 그중 매일 검색엔진에 알리는 것
+NOTIFY_DAILY = (f'{SITE}/',)
+DATE_PAGE = re.compile(r'/daily/\d{4}-\d{2}-\d{2}\.html$')
+
+
+def is_rotating(url):
+    return any(p in url for p in ROTATING)
+
+
+def is_date_page(url):
+    return bool(DATE_PAGE.search(url))
+
+
+def should_notify(url, is_new):
+    """바뀐 주소 가운데 IndexNow 로 알릴 것만 고른다 (기준은 파일 맨 위 설명)"""
+    if is_rotating(url):
+        return False
+    if is_date_page(url):
+        return is_new
+    if url in HUBS:
+        return url in NOTIFY_DAILY
+    return True
 
 
 def file_for(url):
@@ -51,11 +85,23 @@ def meta_of(text):
     return t, d
 
 
+def published_of(text, fallback):
+    m = re.search(r'"datePublished":"(\d{4}-\d{2}-\d{2})"', text)
+    return m.group(1) if m else fallback
+
+
 def write_feed(state, pages, now):
-    rows = [(v['lastmod'], u) for u, v in state.items() if u in pages and not any(p in u for p in FEED_SKIP)]
-    # 같은 날이면 날짜 페이지 → 2027 → 새로 쓴 글 → 나머지 순
-    weight = lambda u: 3 if '/daily/2' in u else 2 if '/2027/' in u else 1 if '/dream/' in u else 0
-    rows.sort(key=lambda r: (r[0], weight(r[1]), r[1]), reverse=True)
+    # 날짜 페이지는 가장 뒤 날짜부터 몇 개만 싣고, 발행일은 처음 올린 날로 고정한다
+    # (문구만 바뀔 때마다 새 글처럼 다시 올라가지 않게)
+    dates = sorted((u for u in pages if u in state and is_date_page(u)), reverse=True)[:FEED_DATES]
+    rows = [(published_of(pages[u], state[u]['lastmod']), u) for u in dates]
+    # 나머지 자리는 고정 글. 날마다 바뀌는 상세·목록 페이지는 싣지 않는다
+    rows += [(v['lastmod'], u) for u, v in state.items()
+             if u in pages and not is_rotating(u) and not is_date_page(u) and u not in HUBS]
+    # 같은 날이면 날짜 페이지 → 2027 → 꿈해몽 → 나머지 순, 그 안에서는 사이트맵에 적힌 순서
+    weight = lambda u: 3 if is_date_page(u) else 2 if '/2027/' in u else 1 if '/dream/' in u else 0
+    order = {u: i for i, u in enumerate(pages)}
+    rows.sort(key=lambda r: (r[0], weight(r[1]), -order[r[1]]), reverse=True)
     items = ''
     for lastmod, url in rows[:FEED_LIMIT]:
         title, desc = meta_of(pages[url])
@@ -92,7 +138,7 @@ def main():
     old_lastmod = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', sitemap))
     state = json.loads(STATE.read_text(encoding='utf-8')) if STATE.exists() else {}
 
-    pages, changed, missing = {}, [], []
+    pages, changed, new, missing = {}, [], set(), []
     for url in re.findall(r'<loc>(.*?)</loc>', sitemap):
         f = file_for(url.split('?')[0])
         if not f.exists():
@@ -107,6 +153,8 @@ def main():
         elif not prev or prev['hash'] != h:
             state[url] = {'hash': h, 'lastmod': today}
             changed.append(url)
+            if not prev:
+                new.add(url)
 
     if missing:
         raise SystemExit(f'사이트맵에 있는데 파일이 없는 주소: {missing[:5]}')
@@ -119,8 +167,9 @@ def main():
     path.write_text(sitemap, encoding='utf-8')
 
     write_feed(state, pages, now)
-    CHANGED.write_text('\n'.join(changed) + ('\n' if changed else ''), encoding='utf-8')
-    print(f'사이트맵 {len(pages)}개, 바뀐 페이지 {len(changed)}개')
+    notify = [u for u in changed if should_notify(u, u in new)]
+    CHANGED.write_text('\n'.join(notify) + ('\n' if notify else ''), encoding='utf-8')
+    print(f'사이트맵 {len(pages)}개, 바뀐 페이지 {len(changed)}개, 검색엔진에 알릴 주소 {len(notify)}개')
 
 
 if __name__ == '__main__':

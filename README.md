@@ -50,13 +50,20 @@ GitHub Pages로 호스팅하고, 운세 데이터는 구글 스프레드시트�
    - `zodiac/<띠>.html`, `star/<별자리>.html`, `invest/<띠>.html` (12개씩)
    - `daily/<날짜>.html` 오늘~모레, 30일 지나면 자동 삭제 + `daily/index.html`
    - `index.html`, `star.html`, `invest.html` 의 카드 (`<!--pre:start-->` 구간)
-2. `tools/site_index.py` — 본문이 바뀐 페이지만 사이트맵 수정일 갱신, `feed.xml` 새로 쓰기
-3. `tools/indexnow.py` — 바뀐 주소를 네이버·빙에 알림 (결과는 `tools/indexnow_last.json`)
+2. `tools/site_index.py` — 본문이 바뀐 페이지만 사이트맵 수정일 갱신, `feed.xml` 새로 쓰기, 검색엔진에 알릴 주소 고르기
+3. `tools/indexnow.py` — 고른 주소를 네이버·빙에 알림 (결과는 `tools/indexnow_last.json`)
+
+검색엔진에 알리는 주소는 일부러 적게 잡습니다. 검색엔진이 이 사이트에서 하루에 가져가는 양이 몇 쪽뿐이라, 그 몫이 알찬 글로 가게 하려는 거예요.
+
+- 매일 알리는 것: 첫 화면, 그날 새로 생긴 `daily/<날짜>.html` 하나
+- 바뀔 때만 알리는 것: 꿈해몽·일주·일간·2027·도구 같은 고정 글
+- 알리지 않는 것: `zodiac/`, `star/`, `invest/` 상세와 `star.html`, `invest.html`, `daily/` 목록 — 날마다 통째로 바뀌고 글이 짧아서요. 사이트맵에는 그대로 있으니 수집은 됩니다
+- `feed.xml` 도 같은 기준: 가까운 날짜 페이지 5개 + 고정 글 (기준은 `tools/site_index.py` 맨 위 설명)
 
 `detail.html`, `star-detail.html` 은 옛 주소를 새 주소로 넘겨 주는 페이지이고, 상세 페이지의 틀은 `tools/tpl_detail.html`, `tools/tpl_star_detail.html` 입니다.
 `tools/site_common.py` 의 행운 아이템·로또 번호 계산은 `common.js`, `lotto.js` 와 같아야 합니다.
 
-모든 주소를 다시 알리고 싶으면 `tools/indexnow-all.txt` 를 고쳐서 올리면 됩니다.
+목록과 고정 글 전체를 다시 알리고 싶으면 `tools/indexnow-all.txt` 를 고쳐서 올리면 됩니다 (날마다 바뀌는 상세와 날짜 페이지는 빠짐). 바뀐 것도 없는데 자주 하면 효과가 없으니, 개편했거나 검색엔진 색인이 통째로 빠졌을 때만 쓰세요.
 
 방문 통계는 `config.js` 의 `GA_ID` 에 측정 ID를 넣으면 켜집니다. 켤 때 `privacy.html` 의 외부 서비스 목록에 Google Analytics 도 추가하세요.
 
