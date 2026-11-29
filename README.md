@@ -11,10 +11,10 @@ GitHub Pages로 호스팅하고, 운세 데이터는 구글 스프레드시트�
 | `ilgan.html` / `ilgan.js` | 사주 일진 — 생년월일 → 일주 계산, 오늘 일진과의 십신·합충으로 하루 운세, 7일 흐름, 일간 10가지 오늘 순위 (데이터 파일 없이 날짜로 계산, 기한 없음) |
 | `ilju/index.html` · `ilju/<slug>.html` | 일주 60가지 — 60갑자 목록 + 일주별 성격·연애·궁합 페이지와 오늘의 운세 (생성기가 만듦, 직접 고치지 말 것) |
 | `ilgan/<key>.html` · `ilgan-data.js` | 일간 10가지 소개 페이지와 문장 데이터 (생성기가 만듦, 직접 고치지 말 것) |
-| `invest.html` / `invest.js` | 오늘의 투자운 — 12띠 카드, 순위, 띠별 상세(매매 분위기·행운의 섹터·시간대·팁·주의) |
+| `invest.html` / `invest.js` | 오늘의 투자운 — 12띠 카드, 순위, 띠별 상세(매매 분위기·행운의 섹터·시간대·팁·주의). 카드와 순위는 이 목록 페이지에만 있음 |
 | `star.html` / `star.js` | 별자리 목록 — 오늘의 순위, 생일로 내 별자리 찾기 |
-| `zodiac/*.html` / `star/*.html` / `detail.js` | 띠·별자리 상세 (생성기가 만듦) — 5개 카테고리, 행운 아이템 |
-| `invest/*.html` | 띠별 투자운 (생성기가 만듦) |
+| `zodiac/*.html` / `star/*.html` / `detail.js` | 띠·별자리 상세 (생성기가 만듦) — 오늘의 5개 카테고리·행운 아이템 + 그 띠·별자리의 성격·일과 돈·연애·궁합 소개 |
+| `invest/*.html` | 띠별 투자운 (생성기가 만듦) — 오늘의 투자운 + 그 띠의 투자 성향 |
 | `daily/*.html` | 날짜별 12띠 운세·띠별 로또 번호 (생성기가 만듦) |
 | `2027/*.html` | 2027년 띠별 운세 허브 + 12띠 (생성기가 만듦) |
 | `about.html` | 사이트 소개 |
@@ -39,6 +39,7 @@ GitHub Pages로 호스팅하고, 운세 데이터는 구글 스프레드시트�
 | `tools/build_dreams.py` | 꿈해몽 페이지 생성기 — `tools/dreams/` 의 글로 `dream/*.html` 과 사이트맵 꿈 구간을 다시 만듦 |
 | `tools/dreams/catalog.json` · `data/*.json` · `validate.py` | 꿈 목록(분류·작성 메모), 꿈별 본문, 형식 검사기 |
 | `tools/build_invest.py` / `tools/invest_phrases.py` | 투자운 데이터 생성 (띠 데이터의 재물운 점수와 연동, 휴장일 달력 포함) |
+| `tools/sign_traits.py` · `tools/signs/*.json` | 띠·별자리 소개 글(날마다 바뀌지 않는 부분)과 형식 검사 — 12띠·12별자리마다 따로 쓴 글 |
 | `generate_fortune.py` | (선택) Claude API로 특정 날짜를 AI 문장으로 생성 |
 | `.github/workflows/daily-fortune.yml` | 운세 생성 (수동 실행, 예약 실행은 꺼져 있음) |
 
@@ -47,7 +48,7 @@ GitHub Pages로 호스팅하고, 운세 데이터는 구글 스프레드시트�
 `.github/workflows/daily-pages.yml` 이 매일 자정(한국시간)에 아래를 실행합니다. API 비용은 없습니다.
 
 1. `tools/build_daily.py` — 오늘의 운세를 정적 HTML로 만듦
-   - `zodiac/<띠>.html`, `star/<별자리>.html`, `invest/<띠>.html` (12개씩)
+   - `zodiac/<띠>.html`, `star/<별자리>.html`, `invest/<띠>.html` (12개씩) — 오늘의 운세 아래에 소개 글을 함께 넣음
    - `daily/<날짜>.html` 오늘~모레, 30일 지나면 자동 삭제 + `daily/index.html`
    - `index.html`, `star.html`, `invest.html` 의 카드 (`<!--pre:start-->` 구간)
 2. `tools/site_index.py` — 본문이 바뀐 페이지만 사이트맵 수정일 갱신, `feed.xml` 새로 쓰기, 검색엔진에 알릴 주소 고르기
@@ -57,7 +58,8 @@ GitHub Pages로 호스팅하고, 운세 데이터는 구글 스프레드시트�
 
 - 매일 알리는 것: 첫 화면, 그날 새로 생긴 `daily/<날짜>.html` 하나
 - 바뀔 때만 알리는 것: 꿈해몽·일주·일간·2027·도구 같은 고정 글
-- 알리지 않는 것: `zodiac/`, `star/`, `invest/` 상세와 `star.html`, `invest.html`, `daily/` 목록 — 날마다 통째로 바뀌고 글이 짧아서요. 사이트맵에는 그대로 있으니 수집은 됩니다
+- `zodiac/`, `star/`, `invest/` 상세: 날마다 바뀌는 운세는 알리지 않고, 소개 글이 바뀐 날에만 한 번 알림
+- 알리지 않는 것: `star.html`, `invest.html`, `daily/` 목록. 사이트맵에는 그대로 있으니 수집은 됩니다
 - `feed.xml` 도 같은 기준: 가까운 날짜 페이지 5개 + 고정 글 (기준은 `tools/site_index.py` 맨 위 설명)
 
 `detail.html`, `star-detail.html` 은 옛 주소를 새 주소로 넘겨 주는 페이지이고, 상세 페이지의 틀은 `tools/tpl_detail.html`, `tools/tpl_star_detail.html` 입니다.
@@ -66,6 +68,15 @@ GitHub Pages로 호스팅하고, 운세 데이터는 구글 스프레드시트�
 목록과 고정 글 전체를 다시 알리고 싶으면 `tools/indexnow-all.txt` 를 고쳐서 올리면 됩니다 (날마다 바뀌는 상세와 날짜 페이지는 빠짐). 바뀐 것도 없는데 자주 하면 효과가 없으니, 개편했거나 검색엔진 색인이 통째로 빠졌을 때만 쓰세요.
 
 방문 통계는 `config.js` 의 `GA_ID` 에 측정 ID를 넣으면 켜집니다. 켤 때 `privacy.html` 의 외부 서비스 목록에 Google Analytics 도 추가하세요.
+
+### 띠·별자리 소개 글 고치기
+
+상세 페이지에서 오늘의 운세 아래에 나오는 "○○띠는 어떤 사람일까", "○○띠 투자 성향" 부분입니다. 날마다 바뀌는 운세만 있으면 페이지끼리 글이 거의 같아져서, 띠·별자리마다 따로 쓴 글을 넣어 두었어요.
+
+- 글은 `tools/signs/zodiac.json` (12띠: 성격·빛나는 점·일과 돈·연애·궁합·투자 성향), `tools/signs/star.json` (12별자리)
+- 궁합의 짝(삼합·육합·충·원진, 별자리의 원소와 각도)과 한눈에 보기 표는 `tools/sign_traits.py` 의 표에서 계산
+- 고친 뒤 `python3 tools/sign_traits.py` 로 형식(길이·빠진 이름·같은 문장 되풀이)을 확인. 페이지에는 다음 자동 실행 때 반영되고, 바로 보려면 `python3 tools/build_daily.py`
+- 이 구간은 페이지 안에서 `<!--fixed:start-->` ~ `<!--fixed:end-->` 로 감싸여 있고, 바뀐 날에만 검색엔진에 알립니다
 
 ### 2027년 운세 고치기
 

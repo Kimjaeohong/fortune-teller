@@ -2036,3 +2036,25 @@ img { max-width: 100%; display: block; }
 @media (max-width: 480px) {
     .y27-list li { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ─────────── 띠·별자리 소개 (상세 페이지에서 날마다 바뀌지 않는 구간) ─────────── */
+.sign-about { margin-top: 44px; scroll-margin-top: 16px; }
+.sign-about > .section-head { margin: 0 0 8px; flex-wrap: wrap; row-gap: 2px; }
+.sign-about > .section-head h2 { font-size: 1.35rem; }
+.sign-about > .section-head span { white-space: nowrap; }
+.sign-image { font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; color: var(--gold-bright); }
+.sign-keywords { justify-content: flex-start; margin-top: 12px; }
+.sign-about .dream-section h3 { font-family: var(--serif); font-size: 1.12rem; margin-bottom: 10px; }
+.sign-about .stem-list h3 { font-family: var(--serif); font-size: 1.02rem; line-height: 1.55; margin-bottom: 8px; }
+.sign-about .stem-list--good h3 { color: var(--jade); }
+.sign-about .stem-list--care h3 { color: var(--rose); }
+.sign-about .stem-list h3 a { color: inherit; text-underline-offset: 3px; }
+.sign-about .sign-lead { margin-top: 12px; }
+.sign-about .y27-list li { padding: 10px 14px; }
+.sign-about .y27-list span { color: var(--text-2); }
+.sign-about > .promo { margin-top: 28px; }
+@media (max-width: 480px) {
+    .sign-about .y27-list li { grid-template-columns: 64px 1fr; gap: 10px; }
+}
+/* 좁은 틀(상세 페이지)에서는 바로가기 타일을 한 줄에 하나씩 */
+.more-grid.more-grid--stack { grid-template-columns: 1fr; }

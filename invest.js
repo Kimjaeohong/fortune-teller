@@ -1,6 +1,8 @@
 // ─────────────────────────────────────────────
 //  오늘의 투자운 (띠별)
 //  data/invest/YYYY-MM-DD.json → 12띠 카드 + 순위 + 선택한 띠의 상세
+//  목록(invest.html)에는 카드·순위·상세가 다 있고,
+//  띠별 페이지(invest/<띠>.html)에는 그 띠의 상세만 있다 (window.INVEST_KEY)
 // ─────────────────────────────────────────────
 
 (function redirectOldUrl() {
@@ -92,6 +94,7 @@ function showNotice(html) {
 
 function renderCards() {
     const grid = document.getElementById('invest-grid');
+    if (!grid) return;      // 띠별 페이지에는 12띠 카드와 순위가 없음 (목록 페이지에만 있음)
     const mine = getMyZodiac();
 
     // 생성기가 미리 넣어 둔 카드가 있으면 그대로 쓰고 '내 띠' 표시만 더한다
@@ -126,6 +129,7 @@ function renderCards() {
 }
 
 function fillCards(result) {
+    if (!document.getElementById('invest-grid')) return;
     const ranking = rankInvest(result);
     ZODIAC_ORDER.forEach(key => {
         const card = document.querySelector(`.zodiac-card[data-zodiac="${key}"]`);
@@ -273,9 +277,15 @@ async function loadData() {
         console.error('투자운 데이터 로딩 실패:', err);
         document.querySelectorAll('.zc-line').forEach(el => { el.textContent = '투자운을 불러오지 못했어요.'; });
         document.querySelectorAll('.zc-foot, .zc-stance').forEach(el => { el.innerHTML = ''; });
-        document.getElementById('top3').innerHTML = '';
+        const top3 = document.getElementById('top3');
+        if (top3) top3.innerHTML = '';
         showNotice('네트워크가 불안정해요. <button type="button" class="btn btn-ghost" id="retry" style="margin-left:6px;padding:4px 12px">다시 시도</button>');
-        document.getElementById('retry').addEventListener('click', () => { document.getElementById('invest-grid').innerHTML = ''; renderCards(); loadData(); });
+        document.getElementById('retry').addEventListener('click', () => {
+            const grid = document.getElementById('invest-grid');
+            if (grid) grid.innerHTML = '';
+            renderCards();
+            loadData();
+        });
     }
 }
 

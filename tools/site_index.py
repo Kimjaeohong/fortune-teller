@@ -15,8 +15,10 @@
     - 고정 글(꿈해몽·일주·일간·2027·도구): 새로 생기거나 본문이 바뀌면 알림
     - 날짜 페이지(daily/<날짜>.html): 처음 생긴 날 한 번만
     - 첫 화면: 매일
-    - 띠별·별자리·투자운 상세와 나머지 목록: 날마다 통째로 바뀌고 글이 짧아 알리지 않음
-      (사이트맵에는 그대로 있고 수정일도 매일 갱신되므로 수집은 계속 됨)
+    - 띠별·별자리·투자운 상세: 날마다 바뀌는 운세는 알리지 않고, 소개 글(성격·궁합·투자 성향)이
+      바뀐 날에만 알림. 페이지 안의 <!--fixed:start--> ~ <!--fixed:end--> 구간으로 판단
+    - 나머지 목록(별자리·투자운·날짜별): 알리지 않음
+      (알리지 않는 페이지도 사이트맵에는 그대로 있고 수정일이 매일 갱신되므로 수집은 계속 됨)
 """
 import argparse
 import hashlib
@@ -42,6 +44,7 @@ HUBS = (f'{SITE}/', f'{SITE}/star.html', f'{SITE}/invest.html', f'{SITE}/daily/'
 # 그중 매일 검색엔진에 알리는 것
 NOTIFY_DAILY = (f'{SITE}/',)
 DATE_PAGE = re.compile(r'/daily/\d{4}-\d{2}-\d{2}\.html$')
+FIXED = re.compile(r'<!--fixed:start-->(.*?)<!--fixed:end-->', re.S)
 
 
 def is_rotating(url):
@@ -52,10 +55,10 @@ def is_date_page(url):
     return bool(DATE_PAGE.search(url))
 
 
-def should_notify(url, is_new):
+def should_notify(url, is_new, fixed_changed=False):
     """바뀐 주소 가운데 IndexNow 로 알릴 것만 고른다 (기준은 파일 맨 위 설명)"""
     if is_rotating(url):
-        return False
+        return fixed_changed
     if is_date_page(url):
         return is_new
     if url in HUBS:
@@ -75,6 +78,12 @@ def body_hash(text):
     body = m.group(0) if m else text
     body = re.sub(r'<script.*?</script>', '', body, flags=re.S)
     return hashlib.sha256(body.encode('utf-8')).hexdigest()[:16]
+
+
+def fixed_hash(text):
+    """날마다 바뀌지 않는 구간의 해시. 그런 구간이 없는 페이지는 None"""
+    parts = FIXED.findall(text)
+    return hashlib.sha256(''.join(parts).encode('utf-8')).hexdigest()[:16] if parts else None
 
 
 def meta_of(text):
@@ -138,7 +147,7 @@ def main():
     old_lastmod = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', sitemap))
     state = json.loads(STATE.read_text(encoding='utf-8')) if STATE.exists() else {}
 
-    pages, changed, new, missing = {}, [], set(), []
+    pages, changed, new, fixed_changed, missing = {}, [], set(), set(), []
     for url in re.findall(r'<loc>(.*?)</loc>', sitemap):
         f = file_for(url.split('?')[0])
         if not f.exists():
@@ -147,6 +156,7 @@ def main():
         text = f.read_text(encoding='utf-8')
         pages[url] = text
         h = body_hash(text)
+        fh = fixed_hash(text)
         prev = state.get(url)
         if args.init:
             state[url] = {'hash': h, 'lastmod': old_lastmod.get(url, today)}
@@ -155,6 +165,10 @@ def main():
             changed.append(url)
             if not prev:
                 new.add(url)
+            if fh and (not prev or prev.get('fixed') != fh):
+                fixed_changed.add(url)
+        if fh and url in state and (args.init or url in changed):
+            state[url]['fixed'] = fh
 
     if missing:
         raise SystemExit(f'사이트맵에 있는데 파일이 없는 주소: {missing[:5]}')
@@ -167,7 +181,7 @@ def main():
     path.write_text(sitemap, encoding='utf-8')
 
     write_feed(state, pages, now)
-    notify = [u for u in changed if should_notify(u, u in new)]
+    notify = [u for u in changed if should_notify(u, u in new, u in fixed_changed)]
     CHANGED.write_text('\n'.join(notify) + ('\n' if notify else ''), encoding='utf-8')
     print(f'사이트맵 {len(pages)}개, 바뀐 페이지 {len(changed)}개, 검색엔진에 알릴 주소 {len(notify)}개')
 

@@ -6,10 +6,13 @@
 
 읽는 것: data/<날짜>.json, data/star/<날짜>.json, data/invest/<날짜>.json
          tools/tpl_detail.html, tools/tpl_star_detail.html, invest.html (틀)
+         tools/signs/*.json (띠·별자리 소개 글 — 날마다 바뀌지 않는 부분, tools/sign_traits.py 가 넣음)
 만드는 것:
-    zodiac/<띠>.html       띠별 오늘의 운세 12개 (예전 detail.html?zodiac=…)
-    star/<별자리>.html     별자리 오늘의 운세 12개 (예전 star-detail.html?sign=…)
-    invest/<띠>.html       띠별 오늘의 투자운 12개 (예전 invest.html?zodiac=…)
+    zodiac/<띠>.html       띠별 오늘의 운세 12개 + 그 띠의 성격·궁합 소개 (예전 detail.html?zodiac=…)
+    star/<별자리>.html     별자리 오늘의 운세 12개 + 그 별자리 소개 (예전 star-detail.html?sign=…)
+    invest/<띠>.html       띠별 오늘의 투자운 12개 + 그 띠의 투자 성향 (예전 invest.html?zodiac=…)
+                           12띠 카드와 순위는 목록(invest.html)에만 두고 여기에는 넣지 않는다.
+                           열두 쪽에 같은 카드가 되풀이되면 서로 거의 같은 페이지가 되기 때문
     daily/<날짜>.html      그날의 12띠 운세·띠별 로또 번호 (오늘 ~ 모레까지 미리 만듦, 30일 지나면 지움)
     daily/index.html       날짜별 운세 목록
     index.html, star.html, invest.html 의 카드 (<!--pre:start--> ~ <!--pre:end--> 구간)
@@ -24,6 +27,7 @@ import json
 import re
 from datetime import date, timedelta
 
+from sign_traits import invest_about, load_2027, star_about, validate, zodiac_about
 from site_common import (CATEGORIES, CATEGORY_COLORS, ROOT, SITE, STAR, STAR_ORDER, ZODIAC, ZODIAC_ORDER, article_ld,
                          balls_html, e, first_sentence, hash_string, korean_date, lotto_numbers, lucky_items, next_draw,
                          page_foot, page_head, safe_json, stars_html, today_kst, update_block, url_line, years_for)
@@ -148,7 +152,14 @@ def promo(href, title, text):
 '''
 
 
-def zodiac_page(tpl, key, d, day):
+def put(s, old, new, what):
+    """틀에서 old 를 new 로 바꾼다. 자리가 없거나 여럿이면 조용히 넘어가지 않고 멈춘다"""
+    if s.count(old) != 1:
+        raise SystemExit(f'틀에서 {what} 자리를 찾지 못했어요 (찾은 개수 {s.count(old)})')
+    return s.replace(old, new)
+
+
+def zodiac_page(tpl, key, d, day, about):
     name, hanja, _ = ZODIAC[key]
     info = korean_date(day)
     years = years_for(key, info['year'])
@@ -179,14 +190,15 @@ def zodiac_page(tpl, key, d, day):
     s = s.replace('<div class="sibs" id="sibs"></div>', f'<div class="sibs" id="sibs"><a href="/zodiac/{prev}.html">‹ {ZODIAC[prev][0]}</a><a href="/zodiac/{nxt}.html">{ZODIAC[nxt][0]} ›</a></div>')
     chips = ''.join(f'<a class="chip" href="/zodiac/{k}.html"{" aria-current=\"page\"" if k == key else ""}><span class="hanja" aria-hidden="true">{ZODIAC[k][1]}</span>{ZODIAC[k][0]}</a>' for k in ZODIAC_ORDER)
     s = s.replace('id="other-keys" aria-label="다른 띠"></nav>', f'id="other-keys" aria-label="다른 띠">{chips}</nav>')
-    promos = promo(f'/2027/{key}.html', f'2027년 {name} 운세', '정미년 총운·재물·직장·연애와 출생연도별 흐름까지.') + \
-        promo(f'/daily/{day}.html', '오늘 12띠 운세와 로또 번호 한눈에', f'{info["short"]} 띠별 운세와 재미로 뽑은 행운 번호.')
+    # 2027년 운세 안내는 소개 글(about) 맨 아래에 띠별 한 줄 요약과 함께 들어 있다
+    s = put(s, '<!--sign-about-->', about, '소개 글')
+    promos = promo(f'/daily/{day}.html', '오늘 12띠 운세와 로또 번호 한눈에', f'{info["short"]} 띠별 운세와 재미로 뽑은 행운 번호.')
     s = s.replace('<a class="promo" href="/tarot.html">', promos.strip() + '\n\n        <a class="promo" href="/tarot.html">', 1)
     s = s.replace("<script>window.FORTUNE_KIND = 'zodiac';</script>", f"<script>window.FORTUNE_KIND = 'zodiac'; window.FORTUNE_KEY = '{key}';</script>")
     return s
 
 
-def star_page(tpl, key, d, day):
+def star_page(tpl, key, d, day, about):
     name, symbol, period, element, planet = STAR[key]
     info = korean_date(day)
     rank = rank_star(d, day).index(key) + 1
@@ -208,6 +220,7 @@ def star_page(tpl, key, d, day):
     s = s.replace('<div class="sibs" id="sibs"></div>', f'<div class="sibs" id="sibs"><a href="/star/{prev}.html">‹ {STAR[prev][0]}</a><a href="/star/{nxt}.html">{STAR[nxt][0]} ›</a></div>')
     chips = ''.join(f'<a class="chip" href="/star/{k}.html"{" aria-current=\"page\"" if k == key else ""}><span class="hanja glyph-star" aria-hidden="true">{STAR[k][1]}</span>{STAR[k][0]}</a>' for k in STAR_ORDER)
     s = s.replace('id="other-keys" aria-label="다른 별자리"></nav>', f'id="other-keys" aria-label="다른 별자리">{chips}</nav>')
+    s = put(s, '<!--sign-about-->', about, '소개 글')
     s = s.replace("<script>window.FORTUNE_KIND = 'star';</script>", f"<script>window.FORTUNE_KIND = 'star'; window.FORTUNE_KEY = '{key}';</script>")
     return s
 
@@ -346,7 +359,15 @@ def invest_focus(key, d, day):
         <div class="share-row"><a class="btn btn-ghost" href="/zodiac/{key}.html">{name} 종합 운세 →</a></div>'''
 
 
-def invest_page(tpl, key, d, day):
+def cut(s, pattern, what, repl=''):
+    """정규식에 맞는 구간을 한 번 잘라 내거나 repl 로 바꾼다. 못 찾으면 멈춘다"""
+    out, count = re.subn(pattern, lambda m: repl, s, count=1, flags=re.S)
+    if count != 1:
+        raise SystemExit(f'투자운 틀(invest.html)에서 {what} 구간을 찾지 못했어요')
+    return out
+
+
+def invest_page(tpl, key, d, day, about):
     name = ZODIAC[key][0]
     info = korean_date(day)
     f = d['fortunes'][key]
@@ -360,7 +381,32 @@ def invest_page(tpl, key, d, day):
     s = re.sub(r'<form class="finder".*?</form>\s*<p class="finder-hint">.*?</p>', '', s, count=1, flags=re.S)
     s = s.replace('<section class="invest-focus" id="focus" hidden aria-live="polite"></section>',
                   f'<section class="invest-focus" id="focus" aria-live="polite">{invest_focus(key, d, day)}\n        </section>')
-    s = s.replace('<script src="/invest.js"></script>', f"<script>window.INVEST_KEY = '{key}';</script>\n    <script src=\"/invest.js\"></script>")
+
+    # 띠별 페이지는 다른 상세 페이지처럼 좁은 틀을 쓰고, 맨 위에 목록·이웃 띠로 가는 길을 둔다
+    i = ZODIAC_ORDER.index(key)
+    prev, nxt = ZODIAC_ORDER[(i + 11) % 12], ZODIAC_ORDER[(i + 1) % 12]
+    s = put(s, '<div class="page">', '<div class="page page--narrow">', '바깥 틀')
+    s = put(s, '<section class="hero">', f'''<div class="crumbs">
+            <a href="/invest.html">← 전체 띠 투자운</a>
+            <div class="sibs"><a href="/invest/{prev}.html">‹ {ZODIAC[prev][0]}</a><a href="/invest/{nxt}.html">{ZODIAC[nxt][0]} ›</a></div>
+        </div>
+
+        <section class="hero">''', '머리 구간')
+
+    # 순위와 12띠 카드는 목록 페이지에만 둔다. 그 자리에 이 띠의 투자 성향과 다른 띠로 가는 링크를 넣는다
+    chips = ''.join(f'<a class="chip" href="/invest/{k}.html"{" aria-current=\"page\"" if k == key else ""}><span class="hanja" aria-hidden="true">{ZODIAC[k][1]}</span>{ZODIAC[k][0]}</a>' for k in ZODIAC_ORDER)
+    others = f'''{about}
+
+        <section class="others">
+            <div class="section-head"><h2>다른 띠 투자운</h2><a class="dream-subhead-link" href="/invest.html">오늘의 순위 보기</a></div>
+            <nav class="chip-row" aria-label="다른 띠">{chips}</nav>
+        </section>'''
+    s = cut(s, r'<section class="top3-wrap".*?</section>\s*', '순위')
+    s = cut(s, r'<div class="section-head">\s*<h2>12띠 오늘의 투자운</h2>.*?</div>\s*', '카드 제목')
+    s = cut(s, r'<div class="zodiac-grid" id="invest-grid">(?:<!--pre:start-->.*?<!--pre:end-->)?</div>', '12띠 카드', others)
+    # 좁은 틀에서는 도구 3칸이 비좁아서 한 줄에 하나씩 놓는다
+    s = put(s, '<div class="more-grid more-grid--3">', '<div class="more-grid more-grid--stack">', '투자 도구')
+    s = put(s, '<script src="/invest.js"></script>', f"<script>window.INVEST_KEY = '{key}';</script>\n    <script src=\"/invest.js\"></script>", '스크립트')
     return s
 
 
@@ -502,6 +548,9 @@ def main():
     zd, sd, id_ = load('zodiac', day), load('star', day), load('invest', day)
     tpl_z = (ROOT / 'tools' / 'tpl_detail.html').read_text(encoding='utf-8')
     tpl_s = (ROOT / 'tools' / 'tpl_star_detail.html').read_text(encoding='utf-8')
+    # 날마다 바뀌지 않는 소개 글 (형식이 틀렸으면 여기서 멈춘다)
+    zodiac_traits, star_traits = validate()
+    y2027 = load_2027()
 
     # 목록 페이지 카드
     p = ROOT / 'index.html'
@@ -526,10 +575,11 @@ def main():
     for sub in ('zodiac', 'star', 'invest', 'daily'):
         (ROOT / sub).mkdir(exist_ok=True)
     for k in ZODIAC_ORDER:
-        (ROOT / 'zodiac' / f'{k}.html').write_text(zodiac_page(tpl_z, k, zd, day), encoding='utf-8')
-        (ROOT / 'invest' / f'{k}.html').write_text(invest_page(tpl_i, k, id_, day), encoding='utf-8')
+        about = zodiac_about(k, zodiac_traits[k], y2027)
+        (ROOT / 'zodiac' / f'{k}.html').write_text(zodiac_page(tpl_z, k, zd, day, about), encoding='utf-8')
+        (ROOT / 'invest' / f'{k}.html').write_text(invest_page(tpl_i, k, id_, day, invest_about(k, zodiac_traits[k])), encoding='utf-8')
     for k in STAR_ORDER:
-        (ROOT / 'star' / f'{k}.html').write_text(star_page(tpl_s, k, sd, day), encoding='utf-8')
+        (ROOT / 'star' / f'{k}.html').write_text(star_page(tpl_s, k, sd, day, star_about(k, star_traits[k])), encoding='utf-8')
 
     # 날짜 페이지: 지난 것은 지우고, 오늘~모레는 새로 만든다
     out = ROOT / 'daily'
