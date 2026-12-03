@@ -131,7 +131,12 @@ def write_feed(state, pages, now):
 {items}  </channel>
 </rss>
 '''
-    (ROOT / 'feed.xml').write_text(feed, encoding='utf-8')
+    # 실린 글이 그대로면 고치지 않는다 (lastBuildDate 만 바뀌어 커밋되는 일이 없게)
+    out = ROOT / 'feed.xml'
+    no_date = lambda s: re.sub(r'<lastBuildDate>.*?</lastBuildDate>', '', s)
+    if out.exists() and no_date(out.read_text(encoding='utf-8')) == no_date(feed):
+        return
+    out.write_text(feed, encoding='utf-8')
 
 
 def main():
